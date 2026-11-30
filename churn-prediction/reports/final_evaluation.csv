@@ -1,0 +1,2 @@
+Model,Threshold,ROC-AUC,F1 Score,Recall,Precision
+XGBoost,0.5386,0.8446,0.6297,0.7594,0.5379

@@ -1,0 +1,16 @@
+Customer,Feature,SHAP_Value,Impact
+1,numbers__tenure,0.72670645,Increases churn
+1,numbers__TotalCharges,0.4645665,Increases churn
+1,numbers__month_to_month,0.44214973,Increases churn
+1,categories__InternetService_Fiber optic,-0.3139556,Reduces churn
+1,categories__TechSupport_No,0.21673414,Increases churn
+2,numbers__month_to_month,-0.686124,Reduces churn
+2,numbers__tenure,-0.29643708,Reduces churn
+2,categories__Contract_Month-to-month,-0.2733683,Reduces churn
+2,categories__OnlineSecurity_No,-0.21757045,Reduces churn
+2,numbers__TotalCharges,-0.21498092,Reduces churn
+3,numbers__tenure,0.5009515,Increases churn
+3,numbers__month_to_month,0.44086587,Increases churn
+3,categories__OnlineSecurity_No,-0.33046094,Reduces churn
+3,categories__InternetService_Fiber optic,-0.25436842,Reduces churn
+3,numbers__TotalCharges,0.22879747,Increases churn

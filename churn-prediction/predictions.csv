@@ -1,0 +1,4 @@
+customerID,Churn_Probability,Predicted_Churn
+7590-VHVEG,0.8631,Yes
+5575-GNVDE,0.0598,No
+3668-QPYBK,0.6372,Yes
