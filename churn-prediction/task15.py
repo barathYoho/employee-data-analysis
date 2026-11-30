@@ -1,16 +1,8 @@
-
-# Task 1: Data and Exploratory Data Analysis
-# Project: Customer Churn Prediction
-
 import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
 import seaborn as sns
-
 from sklearn.model_selection import train_test_split
-
-
-# 1. Load the dataset
 
 file_path = "data/WA_Fn-UseC_-Telco-Customer-Churn.csv"
 
@@ -33,26 +25,17 @@ print(df.columns.tolist())
 # 2. Check dataset information
 
 print("\n========== DATASET INFORMATION ==========")
-
 print("\nData Types:")
 print(df.dtypes)
-
 print("\nDataset Details:")
 df.info()
-
 
 # 3. Check missing values
 
 print("\n========== MISSING VALUES ==========")
-
 print(df.isnull().sum())
-
 print("\nTotal Missing Values:")
 print(df.isnull().sum().sum())
-
-
-# TotalCharges contains some blank values.
-# Convert this column into numeric format.
 
 df["TotalCharges"] = pd.to_numeric(
     df["TotalCharges"], errors="coerce"
@@ -73,9 +56,6 @@ print("Total Duplicate Rows:", duplicate_count)
 
 # 5. Remove customer ID
 
-# CustomerID is only an identifier.
-# It does not provide useful information for prediction.
-
 df = df.drop(columns=["customerID"])
 
 
@@ -89,9 +69,6 @@ y = df["Churn"].map({
 
 
 # 7. Split training and testing data
-
-# Keep 20% of the data for final testing.
-# The test data will not be used during EDA.
 
 X_train, X_test, y_train, y_test = train_test_split(
     X,
@@ -133,9 +110,6 @@ print(
     })
     .round(2)
 )
-
-
-# Create a separate training DataFrame for EDA
 
 train_df = X_train.copy()
 train_df["Churn"] = y_train

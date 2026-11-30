@@ -1,8 +1,6 @@
-
 import pandas as pd
 import numpy as np
 import os
-
 from sklearn.model_selection import train_test_split, StratifiedKFold, cross_validate
 from sklearn.compose import ColumnTransformer
 from sklearn.pipeline import Pipeline
@@ -13,39 +11,20 @@ from sklearn.ensemble import RandomForestClassifier
 from sklearn.dummy import DummyClassifier
 from sklearn.metrics import make_scorer, f1_score
 
-
-# --------------------------------------------------
 # 1. LOAD THE DATASET
-# --------------------------------------------------
-
 df = pd.read_csv("data/WA_Fn-UseC_-Telco-Customer-Churn.csv")
-
 print("\n========== CUSTOMER CHURN ANALYSIS ==========")
-
 print("\nDataset loaded successfully!")
 print("Dataset shape:", df.shape)
 
-
-# --------------------------------------------------
 # 2. DATA CLEANING
-# --------------------------------------------------
-
 # Convert TotalCharges into numeric format
-
 df["TotalCharges"] = pd.to_numeric(
     df["TotalCharges"], errors="coerce"
 )
 
-# Remove customer ID because it is not useful for prediction
-
 df = df.drop(columns=["customerID"])
-
-
-# --------------------------------------------------
 # 3. FEATURE ENGINEERING
-# --------------------------------------------------
-
-# Feature 1: Group customers based on tenure
 
 df["tenure_group"] = pd.cut(
     df["tenure"],
@@ -58,15 +37,10 @@ df["tenure_group"] = pd.cut(
     ]
 )
 
-# Feature 2: Calculate average spending per month
-
 df["spend_per_month"] = (
     df["TotalCharges"] /
     df["tenure"].replace(0, np.nan)
 )
-
-# Feature 3: Count the number of services used
-
 services = [
     "PhoneService",
     "MultipleLines",
@@ -80,13 +54,9 @@ services = [
 
 df["service_count"] = (df[services] == "Yes").sum(axis=1)
 
-# Feature 4: Identify month-to-month customers
-
 df["month_to_month"] = (
     df["Contract"] == "Month-to-month"
 ).astype(int)
-
-# Feature 5: Identify customers with online security
 
 df["online_security"] = (
     df["OnlineSecurity"] == "Yes"
@@ -105,10 +75,7 @@ print(df[[
     "online_security"
 ]].head())
 
-
-# --------------------------------------------------
 # 4. SEPARATE FEATURES AND TARGET
-# --------------------------------------------------
 
 X = df.drop(columns=["Churn"])
 
@@ -117,10 +84,7 @@ y = df["Churn"].map({
     "Yes": 1
 })
 
-
-# --------------------------------------------------
 # 5. TRAIN-TEST SPLIT
-# --------------------------------------------------
 
 X_train, X_test, y_train, y_test = train_test_split(
     X,
@@ -136,9 +100,8 @@ print("Testing data shape:", X_test.shape)
 print("\nTest data is reserved for final evaluation.")
 
 
-# --------------------------------------------------
 # 6. IDENTIFY NUMERICAL AND CATEGORICAL COLUMNS
-# --------------------------------------------------
+ 
 
 numeric_columns = [
     col for col in X_train.columns
@@ -154,29 +117,21 @@ print("\nNumber of numerical columns:", len(numeric_columns))
 print("Number of categorical columns:", len(categorical_columns))
 
 
-# --------------------------------------------------
 # 7. NUMERICAL PREPROCESSING
-# --------------------------------------------------
 
 numeric_process = Pipeline(steps=[
     ("imputer", SimpleImputer(strategy="median")),
     ("scaler", StandardScaler())
 ])
 
-
-# --------------------------------------------------
 # 8. CATEGORICAL PREPROCESSING
-# --------------------------------------------------
 
 categorical_process = Pipeline(steps=[
     ("imputer", SimpleImputer(strategy="most_frequent")),
     ("encoder", OneHotEncoder(handle_unknown="ignore"))
 ])
 
-
-# --------------------------------------------------
 # 9. COLUMN TRANSFORMER
-# --------------------------------------------------
 
 preprocessor = ColumnTransformer(transformers=[
     ("numbers", numeric_process, numeric_columns),
@@ -185,10 +140,7 @@ preprocessor = ColumnTransformer(transformers=[
 
 print("\nColumnTransformer created successfully!")
 
-
-# --------------------------------------------------
 # 10. LOGISTIC REGRESSION PIPELINE
-# --------------------------------------------------
 
 logistic_model = Pipeline(steps=[
     ("preprocessing", preprocessor),
@@ -199,10 +151,7 @@ logistic_model = Pipeline(steps=[
     ))
 ])
 
-
-# --------------------------------------------------
 # 11. RANDOM FOREST PIPELINE
-# --------------------------------------------------
 
 forest_model = Pipeline(steps=[
     ("preprocessing", preprocessor),
@@ -215,10 +164,7 @@ forest_model = Pipeline(steps=[
     ))
 ])
 
-
-# --------------------------------------------------
 # 12. DUMMY CLASSIFIER PIPELINE
-# --------------------------------------------------
 
 dummy_model = Pipeline(steps=[
     ("preprocessing", preprocessor),
@@ -230,10 +176,7 @@ dummy_model = Pipeline(steps=[
 
 print("\nAll three model pipelines created successfully!")
 
-
-# --------------------------------------------------
 # 13. FIVE-FOLD CROSS-VALIDATION
-# --------------------------------------------------
 
 cross_validation = StratifiedKFold(
     n_splits=5,
@@ -252,9 +195,7 @@ scoring_methods = {
 }
 
 
-# --------------------------------------------------
 # 14. TRAIN AND EVALUATE MODELS
-# --------------------------------------------------
 
 models = {
     "Logistic Regression": logistic_model,
@@ -296,10 +237,7 @@ for name, model in models.items():
     print("Average ROC-AUC:", round(roc_auc, 4))
     print("Average F1:", round(f1, 4))
 
-
-# --------------------------------------------------
 # 15. DISPLAY RESULTS TABLE
-# --------------------------------------------------
 
 results_df = pd.DataFrame(results)
 
@@ -311,10 +249,7 @@ print(
     ].to_string(index=False)
 )
 
-
-# --------------------------------------------------
 # 16. SAVE RESULTS TABLE
-# --------------------------------------------------
 
 os.makedirs("reports", exist_ok=True)
 
@@ -327,10 +262,7 @@ print("\nResults table saved successfully!")
 
 print("File: reports/baseline_model_results.csv")
 
-
-# --------------------------------------------------
 # 17. FIND THE BEST BASELINE MODEL
-# --------------------------------------------------
 
 best_model = results_df.loc[
     results_df["CV ROC-AUC"].idxmax()
@@ -342,12 +274,9 @@ print("Best model:", best_model["Model"])
 print("ROC-AUC:", best_model["CV ROC-AUC"])
 print("F1 Score:", best_model["CV F1"])
 
-
-# --------------------------------------------------
 # 18. TASK SUMMARY
-# --------------------------------------------------
 
-print("\n========== TASK 2 SUMMARY ==========")
+print("\n========== TASK 16 SUMMARY ==========")
 
 print("1. Five new features were created.")
 print("2. ColumnTransformer was used for preprocessing.")
@@ -358,4 +287,5 @@ print("6. Five-fold cross-validation was completed.")
 print("7. ROC-AUC and F1 scores were recorded.")
 print("8. The held-out test set was not used for model selection.")
 
-print("\nTASK 2 COMPLETED SUCCESSFULLY!")
+print("\nTASK 16 COMPLETED SUCCESSFULLY!")
+
